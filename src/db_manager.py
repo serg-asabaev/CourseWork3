@@ -81,7 +81,7 @@ class DBManager:
         cur.close()
         conn.close()
 
-    def insert_employers(self, employers):
+    def insert_employers(self, employers: list[dict]):
         """ Начальное заполнение таблицы работодателей(employers) """
         conn = psycopg2.connect(
             host=self.__host,
