@@ -1,0 +1,18 @@
+create table employers(
+	employer_id int PRIMARY KEY,
+	name varchar,
+	alternate_url varchar,
+	employer_trusted int
+);
+
+create table vacancy(
+	vacancy_id int PRIMARY KEY,
+	employer_id int,
+	name varchar,
+	alternate_url varchar,
+	salary_from numeric,
+	salary_to numeric,
+	salary_currency varchar,
+
+	CONSTRAINT fk_employer_vacancy FOREIGN KEY (employer_id) REFERENCES employers(employer_id)
+);

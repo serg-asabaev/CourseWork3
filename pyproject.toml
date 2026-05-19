@@ -8,7 +8,13 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "requests (>=2.34.2,<3.0.0)",
-    "psycopg2 (>=2.9.12,<3.0.0)"
+    "psycopg2 (>=2.9.12,<3.0.0)",
+    "extensions (>=0.4,<0.5)",
+    "psycopg2-binary (>=2.9.12,<3.0.0)",
+    "python-dotenv (>=1.2.2,<2.0.0)",
+    "black (>=26.5.1,<27.0.0)",
+    "flake8 (>=7.3.0,<8.0.0)",
+    "isort (>=8.0.1,<9.0.0)"
 ]
 
 
