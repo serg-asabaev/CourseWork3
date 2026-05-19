@@ -1,4 +1,9 @@
 import psycopg2
+from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
+from psycopg2 import sql
+
+
+from src.json_reader import FileReader
 
 
 class DBManager:
@@ -7,6 +12,73 @@ class DBManager:
     __database = 'work_search'
     __user = 'postgres'
     __password = 'admin'
+
+    def _get_server_connection(self):
+        """Подключение к серверу (без базы)"""
+        return psycopg2.connect(
+            host=self.__host,
+            user=self.__user,
+            password=self.__password
+        )
+
+    def create_database(self) -> bool:
+        """Создать базу данных"""
+
+        db_name = self.__database
+
+        try:
+            conn = self._get_server_connection()
+            conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
+            cursor = conn.cursor()
+
+            # Проверка существования
+            cursor.execute(
+                "SELECT 1 FROM pg_database WHERE datname = %s",
+                (db_name,)
+            )
+            exists = cursor.fetchone()
+
+            if not exists:
+                query = sql.SQL("CREATE DATABASE {}").format(
+                    sql.Identifier(db_name)
+                )
+                cursor.execute(query)
+                print(f"✅ База '{db_name}' создана")
+                return True
+            else:
+                print(f"⚠️ База '{db_name}' уже существует")
+                return False
+
+        except Exception as e:
+            print(f"❌ Ошибка создания: {e}")
+            return False
+        finally:
+            if 'cursor' in locals():
+                cursor.close()
+            if 'conn' in locals():
+                conn.close()
+
+    def create_db_tables(self):
+
+
+        file_reader1 = FileReader()
+        tables_create_script = file_reader1.get_db_script()
+
+        conn = psycopg2.connect(
+            host=self.__host,
+            database=self.__database,
+            user=self.__user,
+            password=self.__password
+        )
+
+        cur = conn.cursor()
+
+        cur.execute(tables_create_script)
+
+        conn.commit()
+
+        cur.close()
+        conn.close()
 
 
     def insert_employers(self, employers):
@@ -93,7 +165,7 @@ class DBManager:
 
         return result
 
-    def get_all_vacancies(self):
+    def get_all_vacancies(self) -> list[dict]:
         conn = psycopg2.connect(
             host=self.__host,
             database=self.__database,
@@ -108,6 +180,78 @@ class DBManager:
         conn.commit()
 
         result = cur.fetchall()
+
+        cur.close()
+        conn.close()
+
+        return result
+
+
+    def get_avg_salary(self) -> float:
+
+        conn = psycopg2.connect(
+            host=self.__host,
+            database=self.__database,
+            user=self.__user,
+            password=self.__password
+        )
+
+        cur = conn.cursor()
+
+        cur.execute(f"select avg(salary_from) + avg(salary_to) / 2 as avg_salary from vacancy")
+
+        result = float(cur.fetchone()[0])
+        conn.commit()
+
+        cur.close()
+        conn.close()
+
+        return result
+
+    def get_vacancies_with_higher_salary(self):
+
+        avg_salary = self.get_avg_salary()
+
+        conn = psycopg2.connect(
+            host=self.__host,
+            database=self.__database,
+            user=self.__user,
+            password=self.__password
+        )
+
+        cur = conn.cursor()
+
+        cur.execute(f"SELECT employers.name, vacancy.name, cast(vacancy.salary_from as varchar) || ' - ' || cast(vacancy.salary_to as varchar) || ' ' || vacancy.salary_currency "
+                    f"FROM vacancy JOIN employers USING(employer_id) where salary_from + salary_to / 2 > {avg_salary}")
+
+        higher_salary_vacancies = cur.fetchall()
+
+        conn.commit()
+
+        cur.close()
+        conn.close()
+
+        return higher_salary_vacancies
+
+
+    def get_vacancies_with_keyword(self, keyword: str) -> list[dict]:
+
+        conn = psycopg2.connect(
+            host=self.__host,
+            database=self.__database,
+            user=self.__user,
+            password=self.__password
+        )
+        cur = conn.cursor()
+
+        cur.execute(f"select employers.name, vacancy.name, cast(vacancy.salary_from as varchar) || ' - ' || cast(vacancy.salary_to as varchar) || ' ' || vacancy.salary_currency "
+                    f"from vacancy "
+                    f"join employers USING(employer_id) "
+                    f"where vacancy.name like '%{keyword}%'")
+
+        result = cur.fetchall()
+
+        conn.commit()
 
         cur.close()
         conn.close()
