@@ -13,8 +13,8 @@ if __name__ == '__main__':
     # db_manager.create_db_tables()
 
     # Чтение данных из файла(hh.ru выдает ошибку 403)
-    vacancies = json_reader1.read_file()
-    employers = get_employers(vacancies)
+    # vacancies = json_reader1.read_file()
+    # employers = get_employers(vacancies)
 
     # Начальное заполнение таблиц
     # db_manager.insert_employers(employers)

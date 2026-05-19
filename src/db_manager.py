@@ -1,3 +1,5 @@
+from dotenv import load_dotenv
+import os
 import psycopg2
 from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
 from psycopg2 import sql
@@ -8,10 +10,17 @@ from src.json_reader import FileReader
 
 class DBManager:
 
-    __host = 'localhost'
-    __database = 'work_search'
-    __user = 'postgres'
-    __password = 'admin'
+    __host = ''
+    __database = ''
+    __user = ''
+    __password = ''
+
+    def __init__(self):
+        load_dotenv()
+        self.__host = os.getenv('DB_HOST')
+        self.__database = os.getenv('DB_NAME')
+        self.__user = os.getenv('DB_USER')
+        self.__password = os.getenv('DB_PASSWORD')
 
     def _get_server_connection(self):
         """Подключение к серверу (без базы)"""
