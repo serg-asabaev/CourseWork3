@@ -139,9 +139,6 @@ class DBManager:
             vacancy_salary_currency = vacancy['salary']['currency']
             vacancy_employer_id = vacancy['employer']['id']
 
-            print(f'id:{vacancy_id}, name:{vacancy_name}, url:{vacancy_alternate_url}, salary_from:{vacancy_salary_from},'
-                  f'salary_to:{vacancy_salary_to}, currency:{vacancy_salary_currency}, employer_id:{vacancy_employer_id}')
-
             cur.execute(f"INSERT INTO vacancy(vacancy_id, employer_id, name, alternate_url, salary_from, salary_to, salary_currency) VALUES (%s, %s, %s, %s, %s, %s, %s)",
                         (vacancy_id, vacancy_employer_id, vacancy_name, vacancy_alternate_url, vacancy_salary_from, vacancy_salary_to, vacancy_salary_currency)
             )
@@ -153,6 +150,8 @@ class DBManager:
 
 
     def get_companies_and_vacancies_count(self) -> list[dict]:
+        """ Получение списка компаний с количеством вакансий у каждой """
+
         conn = psycopg2.connect(
             host=self.__host,
             database=self.__database,
@@ -166,7 +165,15 @@ class DBManager:
                     "JOIN vacancy USING(employer_id)"
                     "GROUP BY employers.name")
 
-        result = cur.fetchall()
+        result = []
+        for employer in cur.fetchall():
+            employer_list = list(employer)
+            employer_dict = {
+                'employer': employer_list[0],
+                'vacancy_count': employer_list[1]
+            }
+
+            result.append(employer_dict)
         conn.commit()
 
         cur.close()
@@ -188,7 +195,16 @@ class DBManager:
                     f"FROM vacancy JOIN employers USING(employer_id)")
         conn.commit()
 
-        result = cur.fetchall()
+        result = []
+        for vacancy in cur.fetchall():
+            vacancy_list = list(vacancy)
+            vacancy_dict = {
+                'employer': vacancy_list[0],
+                'profession': vacancy_list[1],
+                'salary': vacancy_list[2]
+            }
+
+            result.append(vacancy_dict)
 
         cur.close()
         conn.close()
@@ -233,7 +249,16 @@ class DBManager:
         cur.execute(f"SELECT employers.name, vacancy.name, cast(vacancy.salary_from as varchar) || ' - ' || cast(vacancy.salary_to as varchar) || ' ' || vacancy.salary_currency "
                     f"FROM vacancy JOIN employers USING(employer_id) where salary_from + salary_to / 2 > {avg_salary}")
 
-        higher_salary_vacancies = cur.fetchall()
+        higher_salary_vacancies = []
+
+        for vacancy in cur.fetchall():
+            vacancy_list = list(vacancy)
+            vacancy_dict = {
+                'employer': vacancy_list[0],
+                'profession': vacancy_list[1],
+                'salary': vacancy_list[2]
+            }
+            higher_salary_vacancies.append(vacancy_dict)
 
         conn.commit()
 
@@ -258,8 +283,16 @@ class DBManager:
                     f"join employers USING(employer_id) "
                     f"where vacancy.name like '%{keyword}%'")
 
-        result = cur.fetchall()
+        result = []
 
+        for vacancy in cur.fetchall():
+            vacancy_list = list(vacancy)
+            vacancy_dict = {
+                'employer': vacancy_list[0],
+                'profession': vacancy_list[1],
+                'salary': vacancy_list[2]
+            }
+            result.append(vacancy_dict)
         conn.commit()
 
         cur.close()

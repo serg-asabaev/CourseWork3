@@ -1,6 +1,7 @@
 from src.json_reader import JSONReader, FileReader
 from src.data_parser import get_employers
 from src.db_manager import DBManager
+from src.user_interface import user_interface
 
 json_reader1 = JSONReader()
 db_manager = DBManager()
@@ -20,17 +21,5 @@ if __name__ == '__main__':
     # db_manager.insert_employers(employers)
     # db_manager.insert_vacancies(vacancies)
 
-    companies_and_vacancies_count = db_manager.get_companies_and_vacancies_count()
-    print(companies_and_vacancies_count)
+    user_interface(db_manager)
 
-    all_vacancies = db_manager.get_all_vacancies()
-    print(all_vacancies)
-
-    avg_salary = db_manager.get_avg_salary()
-    print(avg_salary)
-
-    higher_salary_vacancies = db_manager.get_vacancies_with_higher_salary()
-    print(higher_salary_vacancies)
-
-    vacancies_with_keyword = db_manager.get_vacancies_with_keyword('инженер')
-    print(vacancies_with_keyword)
