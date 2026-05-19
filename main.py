@@ -1,5 +1,4 @@
 from src.json_reader import JSONReader, FileReader
-from src.data_parser import get_employers
 from src.db_manager import DBManager
 from src.user_interface import user_interface
 
@@ -22,4 +21,3 @@ if __name__ == '__main__':
     # db_manager.insert_vacancies(vacancies)
 
     user_interface(db_manager)
-
